@@ -65,7 +65,7 @@ function M.open(opts)
   end
   local buf = api.nvim_create_buf(false, true)
   local origin = api.nvim_get_current_win()
-  local win = api.nvim_open_win(buf, true, dimensions())
+  local win = api.nvim_open_win(buf, true, dimensions(origin))
   context.state = { buf = buf, win = win, origin = origin, rows = {},
     root = { path = root, name = vim.fs.basename(root), dir = true, open = true } }
   vim.bo[buf].bufhidden = 'wipe'
@@ -81,7 +81,7 @@ function M.open(opts)
   vim.wo[win].wrap = false
   vim.wo[win].scrolloff = 0
   require('pathfinder.tree.keymaps').attach(buf, M)
-  api.nvim_create_autocmd('VimResized', { buffer = buf, callback = function()
+  api.nvim_create_autocmd({ 'VimResized', 'WinResized' }, { buffer = buf, callback = function()
     if context.state and context.state.buf == buf and api.nvim_win_is_valid(win) then
       local node = current()
       api.nvim_win_set_config(win, dimensions())

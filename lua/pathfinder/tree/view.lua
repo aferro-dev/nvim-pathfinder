@@ -38,10 +38,12 @@ local function connector(column, row)
   return ' │ '
 end
 
-function M.dimensions()
-  local width = math.max(1, vim.o.columns)
-  return { relative = 'editor', row = 0, col = 0, width = width,
-    height = math.max(1, vim.o.lines - vim.o.cmdheight), style = 'minimal', border = 'none', zindex = 50 }
+function M.dimensions(origin)
+  origin = origin or context.state.origin
+  return { relative = 'win', win = origin, row = 0, col = 0,
+    width = math.max(1, api.nvim_win_get_width(origin)),
+    height = math.max(1, api.nvim_win_get_height(origin)),
+    style = 'minimal', border = 'none', zindex = 50 }
 end
 
 function M.render(target)

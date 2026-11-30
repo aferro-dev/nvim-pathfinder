@@ -1,6 +1,6 @@
 # nvim-pathfinder
 
-A full-screen, two-dimensional file tree for Neovim 0.11+. Each directory appears once, connected directly to its children in the next column. Nodes occupy one row each, with compact capsules and short connectors between columns. The map is centered horizontally and vertically and adjusts as branches expand or the terminal resizes.
+A two-dimensional file tree for Neovim 0.11+ that fills the current split. Each directory appears once, connected directly to its children in the next column. Nodes occupy one row each, with compact capsules and short connectors between columns. The map is centered horizontally and vertically and adjusts as branches expand or the split resizes.
 
 Directories, selection, and shortcut labels use rounded capsules with Nerd Font glyphs. Colors follow the editor directly: backgrounds use `Normal`, selection uses `Visual`, directories use `Directory`, and borders use `WinSeparator`, including database views and modals. Rounded caps derive their colors from those surfaces and update when the colorscheme changes. Icon glyphs and colors come from `mini.icons` or `nvim-web-devicons`, with built-in fallbacks. You can customize the `Pathfinder*` highlight groups in your Neovim configuration.
 
@@ -156,6 +156,7 @@ For local development, use an absolute source path accessible to the build proce
 
 ```sh
 nvim --headless -u NONE -l tests/smoke.lua
+nvim --headless -u NONE -l tests/splits.lua
 nvim --headless -u NONE -l tests/grid.lua
 nvim --headless -u NONE -l tests/actions.lua
 nvim --headless -u NONE -l tests/rename.lua

@@ -9,8 +9,6 @@ function M.apply()
     PathfinderSelected = 'Visual',
     PathfinderBadge = 'Title',
     PathfinderConnector = 'NonText',
-    PathfinderBranchOdd = 'DiagnosticInfo',
-    PathfinderBranchEven = 'DiagnosticWarn',
     PathfinderBorder = 'WinSeparator',
     PathfinderMuted = 'Comment',
     PathfinderKey = 'Special',
@@ -47,10 +45,7 @@ function M.apply()
   local bg, fg = canvas.bg or normal.bg or 0x151820, canvas.fg or normal.fg or 0xd8dee9
   local info = vim.api.nvim_get_hl(0, { name = 'DiagnosticInfo', link = false })
   local accent = info.fg or 0x61afef
-  local warn = vim.api.nvim_get_hl(0, { name = 'DiagnosticWarn', link = false })
   for name, hl in pairs({
-    PathfinderBranchOddFile = { bg = blend(bg, accent, 0.24), ctermbg = 24 },
-    PathfinderBranchEvenFile = { bg = blend(bg, warn.fg or 0xe5c07b, 0.24), ctermbg = 58 },
     PathfinderDialog = { fg = fg, bg = bg, ctermbg = 234 },
     PathfinderDialogBorder = { fg = blend(bg, fg, 0.3), bg = bg, ctermfg = 240, ctermbg = 234 },
     PathfinderInput = { fg = fg, bg = blend(bg, accent, 0.07), ctermbg = 235 },

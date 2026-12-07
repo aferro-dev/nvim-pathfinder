@@ -22,21 +22,20 @@ local function connector(column, row)
   end
   local parent = edges[low]
   if not parent or row < parent.first_row then return '   ' end
-  local group = low % 2 == 1 and 'PathfinderBranchOdd' or 'PathfinderBranchEven'
   local child = context.state.columns[parent.depth + 1].byrow[row]
   child = child and child.parent == parent
-  if parent.first_row == parent.last_row then return '───', group end
+  if parent.first_row == parent.last_row then return '── ' end
   if row == parent.map_row then
     if row == parent.first_row then return '─┬─', group end
     if row == parent.last_row then return '─┴─', group end
-    return child and '─┼─' or '─┤ ', group
+    return child and '─┼─' or '─┤ '
   end
   if child then
     if row == parent.first_row then return ' ╭─', group end
     if row == parent.last_row then return ' ╰─', group end
-    return ' ├─', group
+    return ' ├─'
   end
-  return ' │ ', group
+  return ' │ '
 end
 
 function M.dimensions(origin)
@@ -70,26 +69,26 @@ function M.render(target)
   for screen_row = s.pad_y + 1, math.min(height, s.pad_y + s.total_rows - s.top + 1) do
     local row = s.top + screen_row - 1 - s.pad_y
     local text = string.rep(' ', pad_x)
-    local branch_group
     for depth, column in ipairs(s.columns) do
       local node = column.byrow[row]
       local start = #text
       local content = node and node.text or ''
+      local previous = column.byrow[row - 1]
+      local separator = depth > 1 and node and not node.dir
+        and (not previous or previous.dir or previous.parent ~= node.parent)
+      local prefix_bytes = 2
+      if separator then
+        content = '╎' .. content:sub(2)
+        prefix_bytes = #'╎ '
+      end
       local rounded = node and (node.dir or node == selected)
       local left, right = rounded and '' or ' ', rounded and '' or ' '
-      if node and not rounded and branch_group then
-        left = '╴'
-        marks[#marks + 1] = { screen_row - 1, start, start + #left, branch_group }
-      end
       local fitted = fit(content, column.width)
       local label = rounded and fitted or fitted:gsub(' +$', '')
       local tail = column.width - vim.fn.strdisplaywidth(label)
       text = text .. left .. label .. right
       local label_end = #text
       text = text .. string.rep(' ', tail)
-      if node and not rounded and branch_group then
-        marks[#marks + 1] = { screen_row - 1, start + #left, #text, branch_group .. 'File' }
-      end
       if node then
         node.row, node.col, node.end_col = screen_row, start, label_end
         node.cursor_col = start + #left
@@ -102,15 +101,18 @@ function M.render(target)
           marks[#marks + 1] = { screen_row - 1, start, start + #left, edge }
           marks[#marks + 1] = { screen_row - 1, label_end - #right, label_end, edge }
         end
+        if separator then
+          marks[#marks + 1] = { screen_row - 1, node.cursor_col, node.cursor_col + #'╎', 'PathfinderConnector' }
+        end
+        local icon_start = node.cursor_col + (node.dir and #(node.open and '⌄ ' or '› ') or prefix_bytes)
         if node.glyph ~= '' and node.icon_hl then
-          local icon_start = node.cursor_col + #(node.dir and (node.open and '⌄ ' or '› ') or '  ')
           marks[#marks + 1] = { screen_row - 1, icon_start, icon_start + #node.glyph,
             node.icon_hl }
         end
         if s.search_query and s.search_query ~= '' then
           local first, last = node.name:lower():find(s.search_query, 1, true)
           if first then
-            local name_start = node.cursor_col + 2 + #node.glyph
+            local name_start = icon_start + #node.glyph
             local match_start = name_start + first - 1
             local match_end = math.min(name_start + last, start + #left + #label)
             if match_start < match_end then
@@ -121,12 +123,8 @@ function M.render(target)
       end
       if depth < #s.columns then
         local edge_start = #text
-        local edge
-        edge, branch_group = connector(column, row)
-        text = text .. edge
-        if branch_group then
-          marks[#marks + 1] = { screen_row - 1, edge_start, #text, branch_group }
-        end
+        text = text .. connector(column, row)
+        marks[#marks + 1] = { screen_row - 1, edge_start, #text, 'PathfinderConnector' }
       end
     end
     lines[#lines + 1] = text

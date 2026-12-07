@@ -22,20 +22,21 @@ local function connector(column, row)
   end
   local parent = edges[low]
   if not parent or row < parent.first_row then return '   ' end
+  local group = low % 2 == 1 and 'PathfinderBranchOdd' or 'PathfinderBranchEven'
   local child = context.state.columns[parent.depth + 1].byrow[row]
   child = child and child.parent == parent
-  if parent.first_row == parent.last_row then return '── ' end
+  if parent.first_row == parent.last_row then return '───', group end
   if row == parent.map_row then
-    if row == parent.first_row then return '─┬─' end
-    if row == parent.last_row then return '─┴─' end
-    return child and '─┼─' or '─┤ '
+    if row == parent.first_row then return '─┬─', group end
+    if row == parent.last_row then return '─┴─', group end
+    return child and '─┼─' or '─┤ ', group
   end
   if child then
-    if row == parent.first_row then return ' ╭─' end
-    if row == parent.last_row then return ' ╰─' end
-    return ' ├─'
+    if row == parent.first_row then return ' ╭─', group end
+    if row == parent.last_row then return ' ╰─', group end
+    return ' ├─', group
   end
-  return ' │ '
+  return ' │ ', group
 end
 
 function M.dimensions(origin)
@@ -69,12 +70,17 @@ function M.render(target)
   for screen_row = s.pad_y + 1, math.min(height, s.pad_y + s.total_rows - s.top + 1) do
     local row = s.top + screen_row - 1 - s.pad_y
     local text = string.rep(' ', pad_x)
+    local branch_group
     for depth, column in ipairs(s.columns) do
       local node = column.byrow[row]
       local start = #text
       local content = node and node.text or ''
       local rounded = node and (node.dir or node == selected)
       local left, right = rounded and '' or ' ', rounded and '' or ' '
+      if node and not rounded and branch_group then
+        left = '╴'
+        marks[#marks + 1] = { screen_row - 1, start, start + #left, branch_group }
+      end
       local fitted = fit(content, column.width)
       local label = rounded and fitted or fitted:gsub(' +$', '')
       local tail = column.width - vim.fn.strdisplaywidth(label)
@@ -112,8 +118,12 @@ function M.render(target)
       end
       if depth < #s.columns then
         local edge_start = #text
-        text = text .. connector(column, row)
-        marks[#marks + 1] = { screen_row - 1, edge_start, #text, 'PathfinderConnector' }
+        local edge
+        edge, branch_group = connector(column, row)
+        text = text .. edge
+        if branch_group then
+          marks[#marks + 1] = { screen_row - 1, edge_start, #text, branch_group }
+        end
       end
     end
     lines[#lines + 1] = text

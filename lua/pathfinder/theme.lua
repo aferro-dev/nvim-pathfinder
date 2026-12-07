@@ -9,6 +9,8 @@ function M.apply()
     PathfinderSelected = 'Visual',
     PathfinderBadge = 'Title',
     PathfinderConnector = 'NonText',
+    PathfinderBranchOdd = 'DiagnosticInfo',
+    PathfinderBranchEven = 'DiagnosticHint',
     PathfinderBorder = 'WinSeparator',
     PathfinderMuted = 'Comment',
     PathfinderKey = 'Special',

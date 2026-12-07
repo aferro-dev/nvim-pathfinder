@@ -73,14 +73,6 @@ function M.render(target)
       local node = column.byrow[row]
       local start = #text
       local content = node and node.text or ''
-      local previous = column.byrow[row - 1]
-      local separator = depth > 1 and node and not node.dir
-        and (not previous or previous.dir or previous.parent ~= node.parent)
-      local prefix_bytes = 2
-      if separator then
-        content = '╎' .. content:sub(2)
-        prefix_bytes = #'╎ '
-      end
       local rounded = node and (node.dir or node == selected)
       local left, right = rounded and '' or ' ', rounded and '' or ' '
       local fitted = fit(content, column.width)
@@ -101,10 +93,7 @@ function M.render(target)
           marks[#marks + 1] = { screen_row - 1, start, start + #left, edge }
           marks[#marks + 1] = { screen_row - 1, label_end - #right, label_end, edge }
         end
-        if separator then
-          marks[#marks + 1] = { screen_row - 1, node.cursor_col, node.cursor_col + #'╎', 'PathfinderConnector' }
-        end
-        local icon_start = node.cursor_col + (node.dir and #(node.open and '⌄ ' or '› ') or prefix_bytes)
+        local icon_start = node.cursor_col + #(node.dir and (node.open and '⌄ ' or '› ') or '  ')
         if node.glyph ~= '' and node.icon_hl then
           marks[#marks + 1] = { screen_row - 1, icon_start, icon_start + #node.glyph,
             node.icon_hl }
@@ -119,6 +108,10 @@ function M.render(target)
               marks[#marks + 1] = { screen_row - 1, match_start, match_end, 'PathfinderSearch' }
             end
           end
+        end
+        local next_node = column.byrow[row + 1]
+        if not node.dir and next_node and not next_node.dir and next_node.parent ~= node.parent then
+          marks[#marks + 1] = { screen_row - 1, start + #left, #text, 'PathfinderGroupSeparator' }
         end
       end
       if depth < #s.columns then

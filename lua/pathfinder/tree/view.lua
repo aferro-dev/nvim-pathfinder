@@ -87,6 +87,9 @@ function M.render(target)
       text = text .. left .. label .. right
       local label_end = #text
       text = text .. string.rep(' ', tail)
+      if node and not rounded and branch_group then
+        marks[#marks + 1] = { screen_row - 1, start + #left, #text, branch_group .. 'File' }
+      end
       if node then
         node.row, node.col, node.end_col = screen_row, start, label_end
         node.cursor_col = start + #left

@@ -8,12 +8,7 @@ local render = require('pathfinder.tree.view').render
 function M.center()
   local node = current()
   if not node then return end
-  context.state.top = node.map_row - math.floor(api.nvim_win_get_height(context.state.win) / 2)
-  render(node.path)
-  api.nvim_win_call(context.state.win, function()
-    local left = math.max(0, vim.fn.virtcol('.') - 1 - math.floor(api.nvim_win_get_width(context.state.win) / 2))
-    vim.fn.winrestview({ topline = 1, leftcol = left })
-  end)
+  render(node.path, true)
 end
 
 -- Navigation axes are independent: vertical moves never change depth.

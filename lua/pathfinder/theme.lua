@@ -46,7 +46,6 @@ function M.apply()
   local info = vim.api.nvim_get_hl(0, { name = 'DiagnosticInfo', link = false })
   local accent = info.fg or 0x61afef
   for name, hl in pairs({
-    PathfinderGroupSeparator = { underline = true, sp = blend(bg, fg, 0.35), cterm = { underline = true } },
     PathfinderDialog = { fg = fg, bg = bg, ctermbg = 234 },
     PathfinderDialogBorder = { fg = blend(bg, fg, 0.3), bg = bg, ctermfg = 240, ctermbg = 234 },
     PathfinderInput = { fg = fg, bg = blend(bg, accent, 0.07), ctermbg = 235 },

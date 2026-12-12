@@ -153,7 +153,10 @@ function M.render(target, center)
   local selected_line = lines[selected.row]
   local left = vim.fn.strdisplaywidth(selected_line:sub(1, selected.col))
   local right = vim.fn.strdisplaywidth(selected_line:sub(1, selected.end_col))
-  if center or left < leftcol or right > leftcol + width then
+  if center then
+    local cursor = vim.fn.strdisplaywidth(selected_line:sub(1, selected.cursor_col))
+    leftcol = math.max(0, cursor - math.floor(width / 2))
+  elseif left < leftcol or right > leftcol + width then
     local cursor = vim.fn.strdisplaywidth(selected_line:sub(1, selected.cursor_col))
     leftcol = math.max(0, cursor - math.floor(width / 2), right - width)
     if right - left <= width then leftcol = math.min(leftcol, left) end

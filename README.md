@@ -39,6 +39,8 @@ Use `/` to scope a search by directory. For example, `chat/service` finds names 
 
 Search follows the explorer's `gitignore` setting. Set `gitignore = false` in `setup()` to include Git-ignored files and directories. Press `I` to toggle the filter and update the current search results.
 
+A dot matches a literal dot in file and directory names. For example, `.lua` finds names containing `.lua`.
+
 The repository or root directory name appears at the top, with shortcuts at the bottom. Long names are shortened, and the viewport follows the selected node. Movements support counts such as `3j` and stop at the boundaries.
 
 The tree automatically refreshes when files or directories change externally, preserving the selection and expanded paths. Changes are grouped over 100 ms; returning focus to Neovim also refreshes the tree. Only loaded directories are watched, and watchers are released when Pathfinder closes.

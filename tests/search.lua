@@ -6,11 +6,15 @@ local context = require('pathfinder.tree.context')
 local api = vim.api
 local root = vim.fn.tempname()
 vim.fn.mkdir(root .. '/src/deep', 'p')
+vim.fn.mkdir(root .. '/src/chat/internal', 'p')
 vim.fn.mkdir(root .. '/vendor', 'p')
 vim.fn.writefile({ 'vendor/' }, root .. '/.gitignore')
 vim.fn.writefile({ 'first', 'second', 'third' }, root .. '/src/deep/Match.lua')
 vim.fn.writefile({}, root .. '/src/match.txt')
 vim.fn.writefile({}, root .. '/vendor/match.txt')
+vim.fn.writefile({}, root .. '/src/chat/Service.lua')
+vim.fn.writefile({}, root .. '/src/chat/internal/chat_service.lua')
+vim.fn.writefile({}, root .. '/src/service.lua')
 assert(vim.system({ 'git', '-C', root, 'init', '-q' }):wait().code == 0)
 vim.uv.fs_symlink(root, root .. '/src/loop')
 vim.cmd.enew()
@@ -38,6 +42,21 @@ search.next(-1)
 assert(require('pathfinder.tree.model').current().name == 'match.txt')
 assert(search.update('deep') == 1)
 assert(s.nodes[root .. '/src/deep'])
+assert(search.update('CHAT/service') == 2)
+assert(s.search_matches[1].path == root .. '/src/chat/internal/chat_service.lua')
+assert(s.search_matches[2].path == root .. '/src/chat/Service.lua')
+marks = api.nvim_buf_get_extmarks(s.buf, api.nvim_create_namespace('pathfinder'), 0, -1, { details = true })
+highlighted = false
+for _, mark in ipairs(marks) do
+  if mark[4].hl_group == 'PathfinderSearch' then
+    local line = api.nvim_buf_get_lines(s.buf, mark[2], mark[2] + 1, false)[1]
+    assert(line:sub(mark[3] + 1, mark[4].end_col):lower() == 'service')
+    highlighted = true
+  end
+end
+assert(highlighted)
+assert(search.update('chat/src/service') == 0)
+assert(search.update('src/chat/service') == 2)
 assert(search.update('missing') == 0)
 search.update('')
 assert(not s.nodes[root .. '/src/deep'])

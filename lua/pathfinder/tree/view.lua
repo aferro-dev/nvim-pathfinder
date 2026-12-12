@@ -111,15 +111,13 @@ function M.render(target, center)
           marks[#marks + 1] = { screen_row - 1, icon_start, icon_start + #node.glyph,
             node.icon_hl }
         end
-        if s.search_query and s.search_query ~= '' then
-          local first, last = node.name:lower():find(s.search_query, 1, true)
-          if first then
-            local name_start = icon_start + #node.glyph
-            local match_start = name_start + first - 1
-            local match_end = math.min(name_start + last, start + #left + #label)
-            if match_start < match_end then
-              marks[#marks + 1] = { screen_row - 1, match_start, match_end, 'PathfinderSearch' }
-            end
+        local range = s.search_ranges and s.search_ranges[node]
+        if range then
+          local name_start = icon_start + #node.glyph
+          local match_start = name_start + range[1] - 1
+          local match_end = math.min(name_start + range[2], start + #left + #label)
+          if match_start < match_end then
+            marks[#marks + 1] = { screen_row - 1, match_start, match_end, 'PathfinderSearch' }
           end
         end
         local previous = column.byrow[row - 1]

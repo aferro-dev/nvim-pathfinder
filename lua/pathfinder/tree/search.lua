@@ -29,20 +29,34 @@ function M.update(query)
   end
   s.search_query = query:lower()
   s.search_matches = {}
-  local function visit(directory)
+  s.search_ranges = {}
+  local parts = vim.split(s.search_query, '/', { plain = true })
+  local name_query = parts[#parts]
+  local function visit(directory, part)
     local found = false
     for _, node in ipairs(s.search_query == '' and (directory.children or {}) or model.children(directory)) do
-      local matches = s.search_query ~= '' and node.name:lower():find(s.search_query, 1, true) ~= nil
-      if matches then s.search_matches[#s.search_matches + 1] = node end
-      local descendant = node.dir and visit(node)
+      local name = node.name:lower()
+      local matches = false
+      if s.search_query ~= '' and part == #parts then
+        local first, last = name:find(name_query, 1, true)
+        if first then
+          matches = true
+          s.search_matches[#s.search_matches + 1] = node
+          if last >= first then s.search_ranges[node] = { first, last } end
+        end
+      end
+      local descendant
       if node.dir then
+        local next_part = part
+        if part < #parts and name:find(parts[part], 1, true) then next_part = part + 1 end
+        descendant = visit(node, next_part)
         node.open = s.search_query == '' and s.search_expanded[node.path] or descendant or false
       end
       found = found or matches or descendant
     end
     return found
   end
-  visit(s.root)
+  visit(s.root, 1)
   if s.search_query == '' then s.search_expanded = nil end
   s.top = 1
   model.index_map()

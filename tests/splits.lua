@@ -17,7 +17,7 @@ for _, split in ipairs({ 'vsplit', 'split' }) do
     local config = api.nvim_win_get_config(explorer)
     assert(config.relative == 'win' and config.win == origin)
     assert(api.nvim_win_get_width(explorer) == api.nvim_win_get_width(origin))
-    assert(api.nvim_win_get_height(explorer) == api.nvim_win_get_height(origin))
+    assert(api.nvim_win_get_height(explorer) + (config.footer and 1 or 0) == api.nvim_win_get_height(origin))
     assert(api.nvim_win_get_buf(untouched) == untouched_buf)
   end
   check()

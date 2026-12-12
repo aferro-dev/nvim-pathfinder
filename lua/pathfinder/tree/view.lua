@@ -40,10 +40,21 @@ end
 
 function M.dimensions(origin)
   origin = origin or context.state.origin
-  return { relative = 'win', win = origin, row = 0, col = 0,
+  local height = api.nvim_win_get_height(origin)
+  local config = { relative = 'win', win = origin, row = 0, col = 0,
     width = math.max(1, api.nvim_win_get_width(origin)),
-    height = math.max(1, api.nvim_win_get_height(origin)),
-    style = 'minimal', border = 'none', zindex = 50 }
+    height = math.max(1, height), style = 'minimal', border = 'none', zindex = 50 }
+  if height >= 3 then
+    config.height = height - 1
+    config.border = { '', '', '', '', '', { ' ', 'PathfinderNormal' }, '', '' }
+    config.footer = {
+      { ' D ', 'PathfinderKey' }, { 'database · ', 'PathfinderMuted' },
+      { 'zR/zM ', 'PathfinderKey' }, { 'expand/collapse all · ', 'PathfinderMuted' },
+      { 'q ', 'PathfinderKey' }, { 'close ', 'PathfinderMuted' },
+    }
+    config.footer_pos = 'center'
+  end
+  return config
 end
 
 function M.render(target, center)

@@ -39,8 +39,11 @@ for i, line in ipairs(centered) do
   if line:find('%S') then first_content = i; assert(line:match('^    ')); break end
 end
 assert(first_content and first_content > 1)
-assert(vim.wo.winbar:find('pathfinder', 1, true))
-assert(not vim.wo.winbar:find('Explorer', 1, true))
+local config = vim.api.nvim_win_get_config(0)
+assert(vim.api.nvim_eval_statusline(vim.wo.winbar, { winid = vim.api.nvim_get_current_win(), use_winbar = true })
+  .str:match('^%s*(.-)%s*$') == vim.fs.basename(root))
+assert(not vim.wo.winbar:find('expand/collapse all', 1, true))
+assert(config.footer[4][1] == 'expand/collapse all · ')
 
 assert(map:find('index.ts', 1, true))
 for _, name in ipairs({ 'scripts/', 'src/', 'app/', 'seed-food.ts' }) do
@@ -110,8 +113,6 @@ p.expand_all(); has('nested/')
 assert(contents():find('leaf.lua', 1, true))
 assert(vim.fn.maparg('zR', 'n', false, true).desc == 'Expand all nodes')
 assert(vim.fn.maparg('zM', 'n', false, true).desc == 'Collapse all nodes')
-assert(vim.wo.winbar:find('expand/collapse all', 1, true))
-assert(vim.api.nvim_win_get_config(0).border == 'none')
 p.close()
 -- Offscreen nodes must not retain clickable cursor positions after scrolling.
 for i = 1, 80 do vim.fn.writefile({}, root .. '/' .. string.format('%03d.txt', i)) end

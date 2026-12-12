@@ -72,8 +72,8 @@ function M.open(opts)
   vim.bo[buf].filetype = 'pathfinder'
   vim.bo[buf].swapfile = false
   require('pathfinder.theme').setup()
-  local display_root = vim.fn.fnamemodify(root, ':~'):gsub('%%', '%%%%'):gsub('%%c', ' ')
-  api.nvim_set_option_value('winbar', '%=%#PathfinderSelectedEdge#%#PathfinderBadge# 󰉋 pathfinder %#PathfinderSelectedEdge#%#PathfinderNormal#  %#PathfinderMuted#' .. display_root .. '  D database  ·  zR/zM expand/collapse all  ·  q close%=', { win = win, scope = 'local' })
+  local root_name = vim.fn.strtrans(context.state.root.name):gsub('%%', '%%%%')
+  api.nvim_set_option_value('winbar', '%=%#PathfinderBadge#' .. root_name .. '%*%=', { win = win, scope = 'local' })
   api.nvim_set_option_value('winhighlight', 'Normal:PathfinderNormal,NormalFloat:PathfinderNormal,FloatBorder:PathfinderBorder,WinBar:PathfinderNormal,WinBarNC:PathfinderNormal', { win = win, scope = 'local' })
   vim.wo[win].fillchars = 'eob: '
   vim.wo[win].cursorline = false

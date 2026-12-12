@@ -35,7 +35,7 @@ Pathfinder replaces netrw: it opens with `nvim`, `nvim .`, `nvim /path/to/direct
 
 `Ctrl-Alt-P` also opens Pathfinder from the editor. Type a name in the command line to reveal matching paths live in the normal tree and highlight matching names (case insensitive, literal substring). Press Enter to navigate results, then Enter on a file to open it in the original editor window. Search respects the explorer filters and does not follow directory symlinks. An empty query clears the highlights and restores the previous expansions; Escape cancels the query edit.
 
-The root path appears in the top bar, with shortcuts in the top bar. Long names are shortened, and the viewport follows the selected node. Movements support counts such as `3j` and stop at the boundaries.
+The repository or root directory name appears at the top, with shortcuts at the bottom. Long names are shortened, and the viewport follows the selected node. Movements support counts such as `3j` and stop at the boundaries.
 
 The tree automatically refreshes when files or directories change externally, preserving the selection and expanded paths. Changes are grouped over 100 ms; returning focus to Neovim also refreshes the tree. Only loaded directories are watched, and watchers are released when Pathfinder closes.
 

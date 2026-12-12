@@ -122,7 +122,9 @@ function M.open(opts)
 end
 
 function M.setup(opts)
+  local gitignore = context.config.gitignore
   context.config = vim.tbl_deep_extend('force', context.config, opts or {})
+  if context.state and gitignore ~= context.config.gitignore then M.refresh() end
   vim.keymap.set({ 'n', 'i', 'v' }, '<C-A-P>', M.search, { silent = true, desc = 'Find in Pathfinder' })
   require('pathfinder.tree.startup').setup(M)
 end

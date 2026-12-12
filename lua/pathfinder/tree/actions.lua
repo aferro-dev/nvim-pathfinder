@@ -170,10 +170,9 @@ function M.delete()
 end
 
 function M.toggle_gitignore()
-  local node = current()
-  if not node then return end
+  if not current() then return end
   context.config.gitignore = not context.config.gitignore
-  reload(node.path)
+  M.refresh()
   api.nvim_win_set_config(context.state.win, dimensions())
 end
 
